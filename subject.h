@@ -10,9 +10,9 @@ class Subject {
 public:
     virtual ~Subject() = default;
 
-    void attach(Observer* o);
-    void detach(Observer* o);
-    void notifyObservers();
+    virtual void attach(Observer* o);
+    virtual void detach(Observer* o);
+    virtual void notifyObservers();
 };
 
 #endif 
