@@ -20,9 +20,11 @@ bool King::canMove(const Board& board, int fromRow, int fromCol,
         return false;
     }
     
-    // Check if destination square is empty or contains opponent's piece
-    // (This will depend on Board implementation - assuming getPiece method)
-    // For now, we'll assume the Board class handles this validation
+    // TODO: Check destination square - can't capture own pieces
+    // Piece* destinationPiece = board.getPieceAt(toRow, toCol);
+    // if (destinationPiece && destinationPiece->getIsWhite() == isWhite) {
+    //     return false; // Can't capture own piece
+    // }
     
     return true;
 }

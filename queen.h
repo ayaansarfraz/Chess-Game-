@@ -17,6 +17,10 @@ private:
     bool isHorizontalMove(int fromRow, int fromCol, int toRow, int toCol) const;
     bool isVerticalMove(int fromRow, int fromCol, int toRow, int toCol) const;
     bool isDiagonalMove(int fromRow, int fromCol, int toRow, int toCol) const;
+    
+    // Helper method for path validation
+    bool isPathClear(const Board& board, int fromRow, int fromCol, 
+                    int toRow, int toCol) const;
 };
 
 #endif
