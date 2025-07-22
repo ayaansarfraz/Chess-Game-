@@ -14,8 +14,26 @@ bool Pawn::canMove(const Board& board, int fromRow, int fromCol,
         return false;
     }
     
-    // Pawn can move forward one square, or two squares from starting position,
-    // or capture diagonally
+    // TODO: Handle different types of pawn moves once Board interface is ready
+    // if (isForwardMove(fromRow, fromCol, toRow, toCol)) {
+    //     // Forward moves: destination must be empty
+    //     return board.getPieceAt(toRow, toCol) == nullptr;
+    // }
+    // 
+    // if (isInitialTwoSquareMove(fromRow, fromCol, toRow, toCol)) {
+    //     // Two-square move: both squares must be empty
+    //     return board.getPieceAt(fromRow + getDirection(), toCol) == nullptr &&
+    //            board.getPieceAt(toRow, toCol) == nullptr;
+    // }
+    // 
+    // if (isDiagonalCapture(fromRow, fromCol, toRow, toCol)) {
+    //     // Diagonal captures: destination must have enemy piece
+    //     Piece* destinationPiece = board.getPieceAt(toRow, toCol);
+    //     return destinationPiece != nullptr && 
+    //            destinationPiece->getIsWhite() != isWhite;
+    // }
+    
+    // Temporarily allow all valid patterns until Board interface is ready
     return isForwardMove(fromRow, fromCol, toRow, toCol) ||
            isInitialTwoSquareMove(fromRow, fromCol, toRow, toCol) ||
            isDiagonalCapture(fromRow, fromCol, toRow, toCol);

@@ -14,7 +14,18 @@ bool Knight::canMove(const Board& board, int fromRow, int fromCol,
         return false;
     }
     
-    return isLMove(fromRow, fromCol, toRow, toCol);
+    if (!isLMove(fromRow, fromCol, toRow, toCol)) {
+        return false;
+    }
+    
+    // Knight jumps over pieces, so no path checking needed
+    // TODO: Check destination square - can't capture own pieces
+    // Piece* destinationPiece = board.getPieceAt(toRow, toCol);
+    // if (destinationPiece && destinationPiece->getIsWhite() == isWhite) {
+    //     return false; // Can't capture own piece
+    // }
+    
+    return true;
 }
 
 Piece* Knight::clone() const {
