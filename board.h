@@ -1,0 +1,41 @@
+#ifndef BOARD_H
+#define BOARD_H
+
+#include <memory>
+#include <vector>
+#include "piece.h"
+#include "move.h"
+#include "observer.h"
+#include "Subject.h"
+
+class Board : public Subject {
+    std::vector<std::vector<std::unique_ptr<Piece>>> grid;
+    std::vector<Move> moveHistory;
+    std::vector<Observer*> observers;
+
+    // help detect isLegalMove
+    std::unique_ptr<Piece> makeTemporaryMove(int fromRow, int fromCol, int toRow, int toCol);
+    void undoTemporaryMove(int fromRow, int fromCol, int toRow, int toCol, std::unique_ptr<Piece> captured);
+
+public:
+    Board();
+    void reset();
+    bool validPosition(int row, int col) const;
+    bool isMoveLegal(const Move& move) const;
+    bool makeMove(const Move& move);
+    void undoMove();
+    bool isInCheck(bool white) const;
+    bool isCheckmate(bool white) const;
+    bool isStalemate(bool white) const;
+
+    Piece* getPieceAt(int row, int col) const;
+    void setPieceAt(int row, int col, std::unique_ptr<Piece> piece);
+    void removePieceAt(int row, int col);
+    bool isAttacked(int row, int col, bool byWhite) const;
+
+    void attach(Observer* obs) override;
+    void detach(Observer* obs) override;
+    void notifyObservers() override;
+};
+
+#endif

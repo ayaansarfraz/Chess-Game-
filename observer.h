@@ -10,4 +10,4 @@ public:
     virtual void setSource(Board* board) = 0;
 };
 
-#endif // OBSERVER_H
+#endif
