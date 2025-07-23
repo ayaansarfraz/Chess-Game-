@@ -2,16 +2,18 @@
 #define TEXTDISPLAY_H
 
 #include "observer.h"
+#include "board.h"
+#include <iostream>
 #include <vector>
 #include <string>
 
 class TextDisplay : public Observer {
-    Board* source;
+    Board* board;
 public:
     TextDisplay();
     void notify() override;
     void setSource(Board* board) override;
-    void draw() const;
+    void display() const;
 };
 
 #endif
