@@ -3,17 +3,17 @@
 
 #include "observer.h"
 #include "board.h"
-#include <iostream>
 #include <vector>
 #include <string>
 
 class TextDisplay : public Observer {
-    Board* board;
+    std::vector<std::vector<char>> display;  
+
 public:
     TextDisplay();
-    void notify() override;
-    void setSource(Board* board) override;
-    void display() const;
+    void notify(const Board& board) override; // updated notify
+    void render() const;                      // output to std::cout
 };
 
 #endif
+

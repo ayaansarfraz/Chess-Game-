@@ -1,42 +1,46 @@
 #include "textdisplay.h"
-#include "piece.h"
+#include <iostream>
 
-TextDisplay::TextDisplay() : board(nullptr) {}
-
-void TextDisplay::setSource(Board* b) {
-    board = b;
+TextDisplay::TextDisplay() {
+    display.resize(8, std::vector<char>(8, ' ')); // initialize with blanks
 }
 
-void TextDisplay::notify() {
-    display();
-}
-
-void TextDisplay::display() const {
-    if (!board) return;
-
-    for (int row = 7; row >= 0; --row) {
-        std::cout << row + 1 << " ";
+void TextDisplay::notify(const Board& board) {
+    for (int row = 0; row < 8; ++row) {
         for (int col = 0; col < 8; ++col) {
-            Piece* p = board->getPieceAt(row, col);
+            const Piece* p = board.getPieceAt(row, col);
             if (p) {
-                char c;
-                switch (p->type()) {
-                    case PieceType::Pawn:   c = 'P'; break;
-                    case PieceType::Knight: c = 'N'; break;
-                    case PieceType::Bishop: c = 'B'; break;
-                    case PieceType::Rook:   c = 'R'; break;
-                    case PieceType::Queen:  c = 'Q'; break;
-                    case PieceType::King:   c = 'K'; break;
-                    default: c = '?'; break;
-                }
-                if (!p->getIsWhite()) c = tolower(c);
-                std::cout << c;
+                display[row][col] = p->getSymbol(); // use piece symbol
             } else {
-                std::cout << ((row + col) % 2 == 0 ? ' ' : '_');
+                // Empty squares alternate between blank and underscore
+                bool isDark = (row + col) % 2 != 0;
+                display[row][col] = isDark ? '_' : ' ';
             }
         }
-        std::cout << "\n" << std::endl;
     }
 
-    std::cout << "  abcdefgh" << std::endl;
+    render(); //print out the board to screen everytime notify is called;
+
+    if (board.isCheckmate(true)) {
+        std::cout << "Checkmate! Black wins!" << std::endl;
+    } else if (board.isCheckmate(false)) {
+        std::cout << "Checkmate! White wins!" << std::endl;
+    } else if (board.isInCheck(true)) {
+        std::cout << "White is in check." << std::endl;
+    } else if (board.isInCheck(false)) {
+        std::cout << "Black is in check." << std::endl;
+    } else if (board.isStalemate(true) || board.isStalemate(false)) {
+        std::cout << "Stalemate!" << std::endl;
+    }
+}
+
+void TextDisplay::render() const {
+    for (int row = 7; row >= 0; --row) {
+        std::cout << row + 1 << ' ';
+        for (int col = 0; col < 8; ++col) {
+            std::cout << display[row][col];
+        }
+        std::cout << '\n';
+    }
+    std::cout << "  abcdefgh\n";
 }

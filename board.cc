@@ -373,6 +373,6 @@ void Board::detach(Observer* obs) {
 
 void Board::notifyObservers() {
     for (auto* obs : observers) {
-        obs->notify();  
+        obs->notify(*this);  
     }
 }
