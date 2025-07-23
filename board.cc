@@ -103,6 +103,31 @@ bool Board::isMoveLegal(const Move& move) const {
 
     bool isWhite = src->getIsWhite();
 
+    // this if block is Castling
+     if (src->type() == PieceType::King && abs(toCol - fromCol) == 2 && fromRow == toRow) {
+        
+        int rookCol = (toCol > fromCol) ? 7 : 0;
+        Piece* rook = getPieceAt(fromRow, rookCol);
+        if (!rook || rook->type() != PieceType::Rook || rook->getIsWhite() != isWhite) return false;
+
+        int step = (toCol > fromCol) ? 1 : -1;
+        for (int c = fromCol + step; c != rookCol; c += step) {
+            if (getPieceAt(fromRow, c)) return false; // path blocked
+        }
+
+        // king is not under check and will not under check during the move
+        for (int c = fromCol; c != toCol + step; c += step) {
+            auto captured = makeTemporaryMove(fromRow, fromCol, fromRow, c);
+            if (isInCheck(isWhite)) {
+                undoTemporaryMove(fromRow, fromCol, fromRow, c, std::move(captured));
+                return false;
+            }
+            undoTemporaryMove(fromRow, fromCol, fromRow, c, std::move(captured));
+        }
+
+        return true; // castling allowed
+    }
+
     // determine if the move is a valid move
     if (!src->canMove(*this, fromRow, fromCol, toRow, toCol)) return false;
 
@@ -117,6 +142,18 @@ bool Board::isMoveLegal(const Move& move) const {
     return isStillSafe;
 }
 
+// helper for makeMove, to achieve pawn promotion
+std::unique_ptr<Piece> Board::createPiece(PieceType type, bool isWhite) {
+    switch (type) {
+        case PieceType::Queen: return std::make_unique<Queen>(isWhite);
+        case PieceType::Rook: return std::make_unique<Rook>(isWhite);
+        case PieceType::Bishop: return std::make_unique<Bishop>(isWhite);
+        case PieceType::Knight: return std::make_unique<Knight>(isWhite);
+        default: return std::make_unique<Queen>(isWhite);
+    }
+}
+
+
 // implement the move if it's legal, add the move to history
 bool Board::makeMove(const Move& move) {
     int fromRow = move.fromRow, fromCol = move.fromCol;
@@ -129,7 +166,31 @@ bool Board::makeMove(const Move& move) {
 
     Move record = move;
     record.captured = std::move(dest);
-    dest = std::move(src);
+
+    // castling
+    if (src->type() == PieceType::King && abs(toCol - fromCol) == 2 && fromRow == toRow) {
+        int rookFromCol = (toCol > fromCol) ? 7 : 0;
+        int rookToCol = (toCol > fromCol) ? toCol - 1 : toCol + 1;
+
+        auto& rookSrc = grid[fromRow][rookFromCol];
+        auto& rookDest = grid[fromRow][rookToCol];
+        rookDest = std::move(rookSrc);
+
+        record.isCastling = true;
+    }
+
+    // pawn promotion
+    if (src->type() == PieceType::Pawn &&
+        ((src->getIsWhite() && toRow == 0) || (!src->getIsWhite() && toRow == 7))) {
+        record.isPromotion = true;
+        record.movedPiece = std::move(src);
+        PieceType promoteTo = move.promotionTo;
+        dest = createPiece(promoteTo, src->getIsWhite());
+    } else {
+        dest = std::move(src);
+    }
+
+
     moveHistory.push_back(std::move(record));
 
     notifyObservers();
@@ -148,9 +209,29 @@ void Board::undoMove() {
     int fromRow = last.fromRow, fromCol = last.fromCol;
     int toRow = last.toRow, toCol = last.toCol;
 
-    grid[fromRow][fromCol] = std::move(grid[toRow][toCol]);
+    //if last move is pawn with promotion
+    if (last.isPromotion) {
+        grid[fromRow][fromCol] = std::move(last.movedPiece); 
+        grid[toRow][toCol] = std::move(last.captured);     
+    }
 
-    grid[toRow][toCol] = std::move(last.captured);
+    // else if last move is castling
+    else if (last.isCastling) {
+        grid[fromRow][fromCol] = std::move(grid[toRow][toCol]); // undo king
+        grid[toRow][toCol] = nullptr;
+
+        // undo roook
+        int rookFromCol = (toCol > fromCol) ? 7 : 0;
+        int rookToCol = (toCol > fromCol) ? toCol - 1 : toCol + 1;
+        grid[fromRow][rookFromCol] = std::move(grid[fromRow][rookToCol]);
+        grid[fromRow][rookToCol] = nullptr;
+    }
+    
+    // regular move undo
+    else {
+        grid[fromRow][fromCol] = std::move(grid[toRow][toCol]);
+        grid[toRow][toCol] = std::move(last.captured);
+    }
 
     notifyObservers(); 
 }

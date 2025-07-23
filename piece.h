@@ -3,8 +3,12 @@
 
 class Board; // Forward declaration to avoid circular dependency
 
+enum class PieceType {
+    King, Queen, Rook, Bishop, Knight, Pawn
+};
+
+
 class Piece {
-protected:
     bool isWhite; // Color of the piece (true = white, false = black)
     
 public:
@@ -16,6 +20,10 @@ public:
     
     // Getter for piece color
     bool getIsWhite() const;
+
+    // Getter for piece type
+    virtual PieceType type() const = 0;
+
     
     // Pure virtual methods - each piece must implement these
     virtual char getSymbol() const = 0;

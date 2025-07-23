@@ -7,6 +7,7 @@
 #include "move.h"
 #include "observer.h"
 #include "Subject.h"
+#include "move.h"
 
 class Board : public Subject {
     std::vector<std::vector<std::unique_ptr<Piece>>> grid;
@@ -16,6 +17,7 @@ class Board : public Subject {
     // help detect isLegalMove
     std::unique_ptr<Piece> makeTemporaryMove(int fromRow, int fromCol, int toRow, int toCol);
     void undoTemporaryMove(int fromRow, int fromCol, int toRow, int toCol, std::unique_ptr<Piece> captured);
+    std::unique_ptr<Piece> createPiece(PieceType type, bool isWhite);
 
 public:
     Board();
