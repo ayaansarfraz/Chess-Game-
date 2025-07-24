@@ -5,7 +5,7 @@
 King::King(bool isWhite) : Piece(isWhite) {}
 
 char King::getSymbol() const {
-    return isWhite ? 'K' : 'k';
+    return getIsWhite() ? 'K' : 'k';
 }
 
 bool King::canMove(const Board& board, int fromRow, int fromCol, 
@@ -20,17 +20,21 @@ bool King::canMove(const Board& board, int fromRow, int fromCol,
         return false;
     }
     
-    // TODO: Check destination square - can't capture own pieces
-    // Piece* destinationPiece = board.getPieceAt(toRow, toCol);
-    // if (destinationPiece && destinationPiece->getIsWhite() == isWhite) {
-    //     return false; // Can't capture own piece
-    // }
+    // Check destination square - can't capture own pieces
+    Piece* destinationPiece = board.getPieceAt(toRow, toCol);
+    if (destinationPiece && destinationPiece->getIsWhite() == getIsWhite()) {
+        return false; // Can't capture own piece
+    }
     
     return true;
 }
 
 Piece* King::clone() const {
-    return new King(isWhite);
+    return new King(getIsWhite());
+}
+
+PieceType King::type() const {
+    return PieceType::King;
 }
 
 bool King::isOneSquareMove(int fromRow, int fromCol, int toRow, int toCol) const {

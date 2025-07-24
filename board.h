@@ -10,7 +10,7 @@
 #include "move.h"
 
 class Board : public Subject {
-    std::vector<std::vector<std::unique_ptr<Piece>>> grid;
+    std::vector<std::vector<std::unique_ptr<Piece> > > grid;
     std::vector<Move> moveHistory;
     std::vector<Observer*> observers;
 
