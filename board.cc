@@ -28,6 +28,14 @@ void Board::reset() {
 
     moveHistory.clear();
 
+    // Reset castling move tracking flags
+    whiteKingMoved = false;
+    blackKingMoved = false;
+    whiteKingsideRookMoved = false;
+    whiteQueensideRookMoved = false;
+    blackKingsideRookMoved = false;
+    blackQueensideRookMoved = false;
+
     grid[0][0] = std::make_unique<Rook>(true);
     grid[0][1] = std::make_unique<Knight>(true);
     grid[0][2] = std::make_unique<Bishop>(true);
@@ -63,7 +71,7 @@ bool Board::validPosition(int row, int col) const {
 }
 
 //helper for isLegalMove
-std::unique_ptr<Piece> Board::makeTemporaryMove(int fromRow, int fromCol, int toRow, int toCol) {
+std::unique_ptr<Piece> Board::makeTemporaryMove(int fromRow, int fromCol, int toRow, int toCol) const {
     auto& src = grid[fromRow][fromCol];
     auto& dest = grid[toRow][toCol];
 
@@ -74,7 +82,7 @@ std::unique_ptr<Piece> Board::makeTemporaryMove(int fromRow, int fromCol, int to
 }
 
 //helper for isLegalMove
-void Board::undoTemporaryMove(int fromRow, int fromCol, int toRow, int toCol, std::unique_ptr<Piece> captured) {
+void Board::undoTemporaryMove(int fromRow, int fromCol, int toRow, int toCol, std::unique_ptr<Piece> captured) const {
     auto& src = grid[fromRow][fromCol];
     auto& dest = grid[toRow][toCol];
 
@@ -105,6 +113,13 @@ bool Board::isMoveLegal(const Move& move) const {
 
     // this if block is Castling
      if (src->type() == PieceType::King && abs(toCol - fromCol) == 2 && fromRow == toRow) {
+        
+        // Check if king has moved previously
+        if (hasKingMoved(isWhite)) return false;
+        
+        // Check if target rook has moved previously
+        bool isKingside = (toCol > fromCol);
+        if (hasRookMoved(isWhite, isKingside)) return false;
         
         int rookCol = (toCol > fromCol) ? 7 : 0;
         Piece* rook = getPieceAt(fromRow, rookCol);
@@ -164,6 +179,26 @@ bool Board::makeMove(const Move& move) {
     auto& src = grid[fromRow][fromCol];
     auto& dest = grid[toRow][toCol];
 
+    // Track first moves for castling validation
+    if (src->type() == PieceType::King) {
+        if (src->getIsWhite()) {
+            whiteKingMoved = true;
+        } else {
+            blackKingMoved = true;
+        }
+    } else if (src->type() == PieceType::Rook) {
+        // Track rook moves from starting positions
+        if (fromRow == 0 && fromCol == 0) {
+            whiteQueensideRookMoved = true;  // a1 rook
+        } else if (fromRow == 0 && fromCol == 7) {
+            whiteKingsideRookMoved = true;   // h1 rook
+        } else if (fromRow == 7 && fromCol == 0) {
+            blackQueensideRookMoved = true;  // a8 rook
+        } else if (fromRow == 7 && fromCol == 7) {
+            blackKingsideRookMoved = true;   // h8 rook
+        }
+    }
+
     Move record = move;
     record.captured = std::move(dest);
 
@@ -178,10 +213,32 @@ bool Board::makeMove(const Move& move) {
 
         record.isCastling = true;
     }
+    
+    // en passant capture
+    if (src->type() == PieceType::Pawn && 
+        std::abs(toCol - fromCol) == 1 && 
+        getPieceAt(toRow, toCol) == nullptr) {
+        
+        // Check if this is en passant (diagonal move to empty square with enemy pawn adjacent)
+        int capturedRow = fromRow;
+        int capturedCol = toCol;
+        Piece* capturedPawn = getPieceAt(capturedRow, capturedCol);
+        
+        if (capturedPawn && 
+            capturedPawn->type() == PieceType::Pawn && 
+            capturedPawn->getIsWhite() != src->getIsWhite() &&
+            wasLastMoveTwoSquarePawn(toCol)) {
+            
+            record.isEnPassant = true;
+            record.enPassantCapturedRow = capturedRow;
+            record.enPassantCapturedCol = capturedCol;
+            record.captured = std::move(grid[capturedRow][capturedCol]);
+        }
+    }
 
-    // pawn promotion
+    // pawn promotion  
     if (src->type() == PieceType::Pawn &&
-        ((src->getIsWhite() && toRow == 0) || (!src->getIsWhite() && toRow == 7))) {
+        ((src->getIsWhite() && toRow == 7) || (!src->getIsWhite() && toRow == 0))) {
         record.isPromotion = true;
         record.movedPiece = std::move(src);
         PieceType promoteTo = move.promotionTo;
@@ -215,6 +272,15 @@ void Board::undoMove() {
         grid[toRow][toCol] = std::move(last.captured);     
     }
 
+    // else if last move is en passant
+    else if (last.isEnPassant) {
+        grid[fromRow][fromCol] = std::move(grid[toRow][toCol]); // move pawn back
+        grid[toRow][toCol] = nullptr;
+        
+        // restore captured pawn
+        grid[last.enPassantCapturedRow][last.enPassantCapturedCol] = std::move(last.captured);
+    }
+    
     // else if last move is castling
     else if (last.isCastling) {
         grid[fromRow][fromCol] = std::move(grid[toRow][toCol]); // undo king
@@ -374,5 +440,33 @@ void Board::detach(Observer* obs) {
 void Board::notifyObservers() {
     for (auto* obs : observers) {
         obs->notify(*this);  
+    }
+}
+
+// En passant support - check if last move was a two-square pawn move in target column
+bool Board::wasLastMoveTwoSquarePawn(int targetCol) const {
+    if (moveHistory.empty()) return false;
+    
+    const Move& lastMove = moveHistory.back();
+    
+    // Check if last move was a pawn moving two squares in the target column
+    Piece* piece = getPieceAt(lastMove.toRow, lastMove.toCol);
+    if (!piece || piece->type() != PieceType::Pawn) return false;
+    
+    return (lastMove.toCol == targetCol) && 
+           (std::abs(lastMove.toRow - lastMove.fromRow) == 2);
+}
+
+// Castling support - check if king has moved
+bool Board::hasKingMoved(bool isWhite) const {
+    return isWhite ? whiteKingMoved : blackKingMoved;
+}
+
+// Castling support - check if rook has moved
+bool Board::hasRookMoved(bool isWhite, bool kingside) const {
+    if (isWhite) {
+        return kingside ? whiteKingsideRookMoved : whiteQueensideRookMoved;
+    } else {
+        return kingside ? blackKingsideRookMoved : blackQueensideRookMoved;
     }
 }
