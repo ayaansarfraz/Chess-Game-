@@ -31,7 +31,7 @@ public:
     Board();
     void reset();
     bool validPosition(int row, int col) const;
-    bool isMoveLegal(const Move& move) const;
+    bool isMoveLegal(const Move& move, bool whiteTurn) const;
     bool makeMove(const Move& move);
     void undoMove();
     bool isInCheck(bool white) const;
