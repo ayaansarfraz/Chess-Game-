@@ -5,7 +5,7 @@
 Knight::Knight(bool isWhite) : Piece(isWhite) {}
 
 char Knight::getSymbol() const {
-    return isWhite ? 'N' : 'n';
+    return getIsWhite() ? 'N' : 'n';
 }
 
 bool Knight::canMove(const Board& board, int fromRow, int fromCol, 
@@ -19,17 +19,21 @@ bool Knight::canMove(const Board& board, int fromRow, int fromCol,
     }
     
     // Knight jumps over pieces, so no path checking needed
-    // TODO: Check destination square - can't capture own pieces
-    // Piece* destinationPiece = board.getPieceAt(toRow, toCol);
-    // if (destinationPiece && destinationPiece->getIsWhite() == isWhite) {
-    //     return false; // Can't capture own piece
-    // }
+    // Check destination square - can't capture own pieces
+    Piece* destinationPiece = board.getPieceAt(toRow, toCol);
+    if (destinationPiece && destinationPiece->getIsWhite() == getIsWhite()) {
+        return false; // Can't capture own piece
+    }
     
     return true;
 }
 
 Piece* Knight::clone() const {
-    return new Knight(isWhite);
+    return new Knight(getIsWhite());
+}
+
+PieceType Knight::type() const {
+    return PieceType::Knight;
 }
 
 bool Knight::isLMove(int fromRow, int fromCol, int toRow, int toCol) const {

@@ -5,7 +5,7 @@
 Pawn::Pawn(bool isWhite) : Piece(isWhite) {}
 
 char Pawn::getSymbol() const {
-    return isWhite ? 'P' : 'p';
+    return getIsWhite() ? 'P' : 'p';
 }
 
 bool Pawn::canMove(const Board& board, int fromRow, int fromCol, 
@@ -14,33 +14,34 @@ bool Pawn::canMove(const Board& board, int fromRow, int fromCol,
         return false;
     }
     
-    // TODO: Handle different types of pawn moves once Board interface is ready
-    // if (isForwardMove(fromRow, fromCol, toRow, toCol)) {
-    //     // Forward moves: destination must be empty
-    //     return board.getPieceAt(toRow, toCol) == nullptr;
-    // }
-    // 
-    // if (isInitialTwoSquareMove(fromRow, fromCol, toRow, toCol)) {
-    //     // Two-square move: both squares must be empty
-    //     return board.getPieceAt(fromRow + getDirection(), toCol) == nullptr &&
-    //            board.getPieceAt(toRow, toCol) == nullptr;
-    // }
-    // 
-    // if (isDiagonalCapture(fromRow, fromCol, toRow, toCol)) {
-    //     // Diagonal captures: destination must have enemy piece
-    //     Piece* destinationPiece = board.getPieceAt(toRow, toCol);
-    //     return destinationPiece != nullptr && 
-    //            destinationPiece->getIsWhite() != isWhite;
-    // }
+    // Handle different types of pawn moves
+    if (isForwardMove(fromRow, fromCol, toRow, toCol)) {
+        // Forward moves: destination must be empty
+        return board.getPieceAt(toRow, toCol) == nullptr;
+    }
     
-    // Temporarily allow all valid patterns until Board interface is ready
-    return isForwardMove(fromRow, fromCol, toRow, toCol) ||
-           isInitialTwoSquareMove(fromRow, fromCol, toRow, toCol) ||
-           isDiagonalCapture(fromRow, fromCol, toRow, toCol);
+    if (isInitialTwoSquareMove(fromRow, fromCol, toRow, toCol)) {
+        // Two-square move: both squares must be empty
+        return board.getPieceAt(fromRow + getDirection(), toCol) == nullptr &&
+               board.getPieceAt(toRow, toCol) == nullptr;
+    }
+    
+    if (isDiagonalCapture(fromRow, fromCol, toRow, toCol)) {
+        // Diagonal captures: destination must have enemy piece
+        Piece* destinationPiece = board.getPieceAt(toRow, toCol);
+        return destinationPiece != nullptr && 
+               destinationPiece->getIsWhite() != getIsWhite();
+    }
+    
+    return false; // Not a valid pawn move
 }
 
 Piece* Pawn::clone() const {
-    return new Pawn(isWhite);
+    return new Pawn(getIsWhite());
+}
+
+PieceType Pawn::type() const {
+    return PieceType::Pawn;
 }
 
 bool Pawn::isForwardMove(int fromRow, int fromCol, int toRow, int toCol) const {
@@ -53,11 +54,11 @@ bool Pawn::isDiagonalCapture(int fromRow, int fromCol, int toRow, int toCol) con
 
 bool Pawn::isInitialTwoSquareMove(int fromRow, int fromCol, int toRow, int toCol) const {
     // White pawns start at row 1, black pawns at row 6
-    int startingRow = isWhite ? 1 : 6;
+    int startingRow = getIsWhite() ? 1 : 6;
     return fromRow == startingRow && fromCol == toCol && 
            toRow == fromRow + 2 * getDirection();
 }
 
 int Pawn::getDirection() const {
-    return isWhite ? 1 : -1; // White moves up (+1), black moves down (-1)
+    return getIsWhite() ? 1 : -1; // White moves up (+1), black moves down (-1)
 }
