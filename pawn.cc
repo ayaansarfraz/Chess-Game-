@@ -27,10 +27,14 @@ bool Pawn::canMove(const Board& board, int fromRow, int fromCol,
     }
     
     if (isDiagonalCapture(fromRow, fromCol, toRow, toCol)) {
-        // Diagonal captures: destination must have enemy piece
+        // Diagonal captures: destination must have enemy piece OR be en passant
         Piece* destinationPiece = board.getPieceAt(toRow, toCol);
-        return destinationPiece != nullptr && 
-               destinationPiece->getIsWhite() != getIsWhite();
+        if (destinationPiece != nullptr && destinationPiece->getIsWhite() != getIsWhite()) {
+            return true; // Normal diagonal capture
+        }
+        
+        // Check for en passant capture
+        return isEnPassantCapture(board, fromRow, fromCol, toRow, toCol);
     }
     
     return false; // Not a valid pawn move
@@ -61,4 +65,41 @@ bool Pawn::isInitialTwoSquareMove(int fromRow, int fromCol, int toRow, int toCol
 
 int Pawn::getDirection() const {
     return getIsWhite() ? 1 : -1; // White moves up (+1), black moves down (-1)
+}
+
+bool Pawn::isEnPassantCapture(const Board& board, int fromRow, int fromCol, int toRow, int toCol) const {
+    // En passant is only possible if:
+    // 1. We're making a diagonal move to an empty square
+    // 2. There's an enemy pawn adjacent to us horizontally
+    // 3. That pawn just moved two squares (would need to check move history)
+    
+    // Check if destination square is empty (required for en passant)
+    if (board.getPieceAt(toRow, toCol) != nullptr) {
+        return false; // Not en passant if destination occupied
+    }
+    
+    // Check if there's an enemy pawn in the square we're "capturing"
+    int capturedPawnRow = fromRow; // Same row as our pawn
+    int capturedPawnCol = toCol;   // Same column as destination
+    
+    Piece* adjacentPiece = board.getPieceAt(capturedPawnRow, capturedPawnCol);
+    if (!adjacentPiece || 
+        adjacentPiece->type() != PieceType::Pawn || 
+        adjacentPiece->getIsWhite() == getIsWhite()) {
+        return false; // No enemy pawn to capture
+    }
+    
+    // Check if that pawn just moved two squares using Board's move history
+    return board.wasLastMoveTwoSquarePawn(toCol);
+}
+
+bool Pawn::isAtPromotionRank(int row) const {
+    // White pawns promote when reaching row 7 (top)
+    // Black pawns promote when reaching row 0 (bottom)
+    return (getIsWhite() && row == 7) || (!getIsWhite() && row == 0);
+}
+
+bool Pawn::canCaptureEnPassant(const Board& board, int fromRow, int fromCol, int toRow, int toCol) const {
+    return isDiagonalCapture(fromRow, fromCol, toRow, toCol) && 
+           isEnPassantCapture(board, fromRow, fromCol, toRow, toCol);
 }

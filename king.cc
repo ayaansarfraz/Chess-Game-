@@ -15,6 +15,13 @@ bool King::canMove(const Board& board, int fromRow, int fromCol,
         return false;
     }
     
+    // Check if it's a castling move (king moves 2 squares horizontally)
+    if (std::abs(toCol - fromCol) == 2 && fromRow == toRow) {
+        // This is a potential castling move - allow it to pass to Board for full validation
+        // Board will handle checking if king/rook have moved, path is clear, no check, etc.
+        return true;
+    }
+    
     // Check if it's a one-square move
     if (!isOneSquareMove(fromRow, fromCol, toRow, toCol)) {
         return false;

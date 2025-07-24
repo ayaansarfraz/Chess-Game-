@@ -12,7 +12,10 @@ public:
     int toRow, toCol;
     bool isCastling = false;
     bool isPromotion = false;
+    bool isEnPassant = false;
     PieceType promotionTo = PieceType::Queen;
+    int enPassantCapturedRow = -1;
+    int enPassantCapturedCol = -1;
     std::unique_ptr<Piece> captured = nullptr;
     std::unique_ptr<Piece> movedPiece = nullptr;
 
