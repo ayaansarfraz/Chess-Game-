@@ -9,8 +9,4 @@ void Subject::detach(Observer* o) {
     observers.erase(std::remove(observers.begin(), observers.end(), o), observers.end());
 }
 
-void Subject::notifyObservers() {
-    for (Observer* o : observers) {
-        o->notify();
-    }
-}
+
