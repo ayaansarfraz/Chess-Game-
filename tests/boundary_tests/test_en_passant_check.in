@@ -1,0 +1,11 @@
+setup
++ K e1
++ k e8
++ P e5
++ p d7
++ r d1
+= black
+done
+move d7 d5
+move e5 d6
+quit 

@@ -1,0 +1,185 @@
+Chess Project Test Case List
+
+1. Basic Command Interpreter Functions
+
+[1.1 New Game Command]
+- Precondition: None
+- Steps: Enter `game human human`
+- Expected Result: Start a new game, display the initial board
+
+[1.2 Resign Command]
+- Precondition: In game
+- Steps: Enter `resign`
+- Expected Result: Game ends, determine winner, display score
+
+[1.3 Legal Move]
+- Precondition: In game
+- Steps: Enter `move e2 e4`
+- Expected Result: Pawn at e2 moves to e4, board refreshes
+
+[1.4 Illegal Move]
+- Precondition: In game
+- Steps: Enter `move e2 e5`
+- Expected Result: Prompt illegal move, board does not change
+
+[1.5 Castling]
+- Precondition: King and rook have not moved
+- Steps: Enter `move e1 g1`
+- Expected Result: Castling completed, board displays correctly
+
+[1.6 Pawn Promotion]
+- Precondition: Pawn reaches opponent's back rank
+- Steps: Enter `move e7 e8 Q`
+- Expected Result: Pawn is promoted to queen, board displays correctly
+
+[1.7 En Passant]
+- Precondition: En passant conditions met
+- Steps: Enter corresponding moves according to rules
+- Expected Result: En passant successful, board displays correctly
+
+[1.8 Enter Setup Mode]
+- Precondition: No ongoing game
+- Steps: Enter `setup`
+- Expected Result: Enter setup mode, prompt available commands
+
+[1.9 Cannot Exit Setup Mode Directly]
+- Precondition: In setup mode, board is invalid (e.g., no white king)
+- Steps: Enter `done`
+- Expected Result: Prompt board is invalid, cannot exit setup mode
+
+---
+
+2. Setup Mode Function Tests (Separate Section)
+
+[2.1 Place Piece]
+- Precondition: In setup mode
+- Steps: Enter `+ K e1`
+- Expected Result: White king appears at e1, board refreshes
+
+[2.2 Remove Piece]
+- Precondition: In setup mode, e1 has a piece
+- Steps: Enter `- e1`
+- Expected Result: e1 is empty, board refreshes
+
+[2.3 Set Side to Move]
+- Precondition: In setup mode
+- Steps: Enter `= black`
+- Expected Result: Next move will be by black
+
+[2.4 Board Legality Check]
+- Precondition: In setup mode
+- Steps: Enter `done` (board has 1 white king, 1 black king, no pawns on first/eighth rank, neither king in check)
+- Expected Result: Successfully exit setup mode
+
+[2.5 Board Illegality Check]
+- Precondition: In setup mode (e.g., no white/black king, pawn on edge, king in check)
+- Steps: Enter `done`
+- Expected Result: Prompt error, cannot exit
+
+---
+
+3. Board Display Tests
+
+[3.1 Text Display Sync]
+- Precondition: Any board state
+- Steps: Make any move, observe text output
+- Expected Result: Board layout matches actual state
+
+[3.2 Graphical Display Sync]
+- Precondition: Any board state
+- Steps: Make any move, observe graphical interface
+- Expected Result: Graphics and text information are synchronized
+
+[3.3 Check Status Prompt]
+- Precondition: Own side is in check
+- Steps: Simulate a check position
+- Expected Result: Output "White is in check." or "Black is in check."
+
+[3.4 Checkmate Prompt]
+- Precondition: Own side is checkmated
+- Steps: Simulate a checkmate position
+- Expected Result: Output "Checkmate! White wins!" etc.
+
+[3.5 Stalemate Prompt]
+- Precondition: No legal moves for own side and not in check
+- Steps: Simulate a stalemate position
+- Expected Result: Output "Stalemate!"
+
+---
+
+4. Player Type and AI Tests
+
+[4.1 Human vs Human]
+- Precondition: New game
+- Steps: Both sides alternately enter legal moves
+- Expected Result: Take turns, no AI actions
+
+[4.2 Human vs Computer]
+- Precondition: New game
+- Steps: Human moves, enter `move` for computer to act
+- Expected Result: Computer moves automatically
+
+[4.3 Computer vs Computer]
+- Precondition: New game
+- Steps: Continuously enter `move`
+- Expected Result: System simulates both sides as AI
+
+[4.4 Computer vs Computer (*)]
+- Precondition: New game
+- Steps: Continuously enter `move`
+- Expected Result: System simulates both sides as AI, needs pause time between moves
+---
+
+5. Boundary and Exception Tests
+
+[5.1 Invalid Command]
+- Precondition: Any state
+- Steps: Enter `mov e2 e4`
+- Expected Result: Prompt command error, program does not crash
+
+[5.2 Invalid Coordinate]
+- Precondition: Any state
+- Steps: Enter `move z2 z4`
+- Expected Result: Prompt no such square, board does not change
+
+[5.3 Board Boundary Move]
+- Precondition: Any state
+- Steps: Piece tries to move outside the board
+- Expected Result: Prompt illegal move
+
+[5.4 Promotion Leading to Special Situation]
+- Precondition: Pawn is on the rank before opponent's back rank
+- Steps: Promote pawn to a powerful piece (e.g., queen) causing checkmate or stalemate
+- Expected Result: System should correctly determine checkmate or stalemate after promotion
+
+[5.5 Castling Leading to Special Situation]
+- Precondition: King and rook have not moved
+- Steps: Perform castling, king moves two squares causing checkmate or stalemate
+- Expected Result: System should correctly determine checkmate or stalemate after castling
+
+[5.6 En Passant Leading to Check]
+- Precondition: En passant conditions met, pawn protects own king
+- Steps: Perform en passant, removing pawn that protects own king
+- Expected Result: System should detect own king is in check after en passant
+
+---
+
+6. Other Features (Advanced)
+
+[6.1 Scoring Function]
+- Precondition: Multiple games
+- Steps: Finish multiple games, trigger total score display
+- Expected Result: Scores accumulate and display correctly
+
+[6.2 Exit Function]
+- Precondition: Any state
+- Steps: Press Ctrl-D
+- Expected Result: Exit normally, output score
+
+[6.3 Undo Function (*)]
+- Precondition: Game has progressed several moves
+- Steps: Enter `undo` or equivalent command
+- Expected Result: Revert to previous move, board refreshes
+---
+
+(Note: Items marked with (*) are for undo function tests, can be skipped if not implemented) 

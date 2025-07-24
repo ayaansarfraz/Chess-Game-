@@ -1,0 +1,12 @@
+setup
+- a7
+- a8
+- h2
++ P a7
++ p h2
+= white
+done
+move a7 a8 Q
+move h2 h1 q
+resign
+quit 
