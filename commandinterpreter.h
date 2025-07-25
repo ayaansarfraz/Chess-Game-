@@ -18,6 +18,9 @@ class CommandInterpreter {
     // 添加累积分数变量
     double totalWhiteScore;
     double totalBlackScore;
+    
+    // 添加标记是否使用了setup模式的变量
+    bool usedSetupMode;
 
 public:
     CommandInterpreter();
