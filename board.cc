@@ -71,7 +71,7 @@ bool Board::validPosition(int row, int col) const {
 }
 
 //helper for isLegalMove
-std::unique_ptr<Piece> Board::makeTemporaryMove(int fromRow, int fromCol, int toRow, int toCol) {
+std::unique_ptr<Piece> Board::makeTemporaryMove(int fromRow, int fromCol, int toRow, int toCol) const {
     auto& src = grid[fromRow][fromCol];
     auto& dest = grid[toRow][toCol];
 
@@ -82,7 +82,7 @@ std::unique_ptr<Piece> Board::makeTemporaryMove(int fromRow, int fromCol, int to
 }
 
 //helper for isLegalMove
-void Board::undoTemporaryMove(int fromRow, int fromCol, int toRow, int toCol, std::unique_ptr<Piece> captured) {
+void Board::undoTemporaryMove(int fromRow, int fromCol, int toRow, int toCol, std::unique_ptr<Piece> captured) const {
     auto& src = grid[fromRow][fromCol];
     auto& dest = grid[toRow][toCol];
 
@@ -95,7 +95,7 @@ void Board::undoTemporaryMove(int fromRow, int fromCol, int toRow, int toCol, st
 // dest does not taken by a same color piece, and
 // same color king is not under check after the move.
 // return false ow.
-bool Board::isMoveLegal(const Move& move, bool whiteTurn) const {
+bool Board::isMoveLegal(const Move& move) const {
     int fromRow = move.fromRow;
     int fromCol = move.fromCol;
     int toRow = move.toRow;
@@ -108,7 +108,6 @@ bool Board::isMoveLegal(const Move& move, bool whiteTurn) const {
     // from position
     Piece* src = getPieceAt(fromRow, fromCol);
     if (!src) return false;
-    if (src->getIsWhite() != whiteTurn) return false;
 
     bool isWhite = src->getIsWhite();
 
@@ -175,7 +174,7 @@ bool Board::makeMove(const Move& move, bool whiteTurn) {
     int fromRow = move.fromRow, fromCol = move.fromCol;
     int toRow = move.toRow, toCol = move.toCol;
 
-    if (!isMoveLegal(move, whiteTurn)) return false;
+    if (!isMoveLegal(move)) return false;
 
     auto& src = grid[fromRow][fromCol];
     auto& dest = grid[toRow][toCol];
@@ -347,7 +346,7 @@ bool Board::isCheckmate(bool white) const {
                 for (int toRow = 0; toRow < 8; ++toRow) {
                     for (int toCol = 0; toCol < 8; ++toCol) {
                         Move move{fromRow, fromCol, toRow, toCol};
-                        if (isMoveLegal(move, white)) return false;
+                        if (isMoveLegal(move)) return false;
                     }
                 }
             }
@@ -374,7 +373,7 @@ bool Board::isStalemate(bool white) const {
                 for (int toRow = 0; toRow < 8; ++toRow) {
                     for (int toCol = 0; toCol < 8; ++toCol) {
                         Move move{fromRow, fromCol, toRow, toCol};
-                        if (isMoveLegal(move, white)) return false;
+                        if (isMoveLegal(move)) return false;
                     }
                 }
             }

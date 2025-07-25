@@ -17,16 +17,17 @@ std::unique_ptr<Player> Game::createPlayer(const std::string& playerType, bool i
     else if (playerType == "computer1") return std::make_unique<ComputerPlayerLv1>(isWhite);
     else if (playerType == "computer2") return std::make_unique<ComputerPlayerLv2>(isWhite);
     else if (playerType == "computer3") return std::make_unique<ComputerPlayerLv3>(isWhite);
-    else if (playerType == "computer4") return std::make_unique<ComputerPlayerLv4>(isWhite);
+    // computer4 not implemented yet
     throw std::invalid_argument("Invalid player type: " + playerType);
 }
 
 void Game::startGame(const std::string& whitePlayerType, const std::string& blackPlayerType, SetupMode* setup) {
+    board = std::make_unique<Board>();
     if (setup) {
-        board = std::make_unique<Board>(*(setup->getBoard())); 
+        // Apply setup configuration - this would need to be implemented
+        // For now, just use default board and setup turn
         whiteTurn = setup->getTurn() == "white";
     } else {
-        board = std::make_unique<Board>();
         whiteTurn = true;
     }
     whitePlayer = createPlayer(whitePlayerType, true);
@@ -41,7 +42,7 @@ Move Game::getCurrentPlayerMove() {
 
 bool Game::makeMove(const Move& move) {
     if (!gameOngoing) return false;
-    if (!board->isMoveLegal(move, whiteTurn)) return false;
+    if (!board->isMoveLegal(move)) return false;
     board->makeMove(move, whiteTurn);
 
     // 判断是否终局

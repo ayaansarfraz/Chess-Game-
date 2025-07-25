@@ -40,10 +40,6 @@ public:
     Move getMove(const Board& board) override;
 };
 
-class ComputerPlayerLv4 : public Player {
-public:
-    ComputerPlayerLv4(bool isWhite);
-    Move getMove(const Board& board) override;
-};
+
 
 #endif

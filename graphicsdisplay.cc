@@ -7,7 +7,7 @@ void GraphicsDisplay::setSource(Board* board) {
     source = board;
 }
 
-void GraphicsDisplay::notify() {
+void GraphicsDisplay::notify(const Board& board) {
     render();
 }
 
