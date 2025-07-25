@@ -30,7 +30,7 @@ std::unique_ptr<Player> Game::createPlayer(const std::string& playerType, bool i
 void Game::startGame(const std::string& whitePlayerType, const std::string& blackPlayerType, SetupMode* setup) {
     board = std::make_unique<Board>();
     
-    // 首先清空默认棋盘布局
+    // get an empty board
     for (int row = 0; row < 8; ++row) {
         for (int col = 0; col < 8; ++col) {
             board->removePieceAt(row, col);
@@ -38,7 +38,7 @@ void Game::startGame(const std::string& whitePlayerType, const std::string& blac
     }
     
     if (setup) {
-        // 从setup模式复制棋盘状态
+        // copy setup board to game board
         Board* setupBoard = setup->getBoard();
         for (int row = 0; row < 8; ++row) {
             for (int col = 0; col < 8; ++col) {
@@ -47,7 +47,6 @@ void Game::startGame(const std::string& whitePlayerType, const std::string& blac
                     PieceType type = p->type();
                     bool isWhite = p->getIsWhite();
                     
-                    // 根据棋子类型创建新的棋子并放置在游戏棋盘上
                     std::unique_ptr<Piece> newPiece;
                     switch (type) {
                         case PieceType::King: newPiece = std::make_unique<King>(isWhite); break;
@@ -63,10 +62,9 @@ void Game::startGame(const std::string& whitePlayerType, const std::string& blac
             }
         }
         
-        // 设置轮次
         whiteTurn = setup->getTurn() == "white";
+
     } else {
-        // 如果没有setup，则使用标准布局
         board->reset();
         whiteTurn = true;
     }
@@ -84,17 +82,17 @@ Move Game::getCurrentPlayerMove() {
 bool Game::makeMove(const Move& move) {
     if (!gameOngoing) return false;
     
-    // 检查是否是正确颜色的棋子在移动
+    // see if it's the right player's turn
     Piece* piece = board->getPieceAt(move.fromRow, move.fromCol);
     if (!piece || piece->getIsWhite() != whiteTurn) return false;
     
     if (!board->isMoveLegal(move)) return false;
     board->makeMove(move, whiteTurn);
 
-    // 判断是否终局
+    // check if game ends
     bool oppIsWhite = !whiteTurn;
     if (board->isCheckmate(oppIsWhite)) {
-        winner = getCurrentPlayer(); // 刚走完棋的这一方赢了
+        winner = getCurrentPlayer(); 
         if (whiteTurn) whiteScore += 1;
         else blackScore += 1;
         gameOngoing = false;
@@ -111,7 +109,7 @@ bool Game::makeMove(const Move& move) {
 bool Game::undoMove() {
     if (board->undoMove()) {
         whiteTurn = !whiteTurn;
-        // 终局被悔棋撤销，恢复为未终局
+        
         if (!gameOngoing) {
             gameOngoing = true;
             winner = nullptr;

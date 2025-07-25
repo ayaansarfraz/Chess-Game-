@@ -7,6 +7,7 @@
 #include "pawn.h"
 #include <algorithm>
 #include <stdexcept>
+#include <iostream>
 
 // default ctor;
 Board::Board() {
@@ -15,7 +16,7 @@ Board::Board() {
         grid[i].resize(8);
     }
 
-    reset(); 
+    // reset(); 
 }
 
 // reset board to initial state, clear move history;
@@ -131,7 +132,7 @@ bool Board::isMoveLegal(const Move& move) const {
         }
 
         // king is not under check and will not under check during the move
-        for (int c = fromCol; c != toCol + step; c += step) {
+        for (int c = fromCol + step; c != toCol + step; c += step) {
             auto captured = makeTemporaryMove(fromRow, fromCol, fromRow, c);
             if (isInCheck(isWhite)) {
                 undoTemporaryMove(fromRow, fromCol, fromRow, c, std::move(captured));
@@ -139,7 +140,6 @@ bool Board::isMoveLegal(const Move& move) const {
             }
             undoTemporaryMove(fromRow, fromCol, fromRow, c, std::move(captured));
         }
-
         return true; // castling allowed
     }
 
@@ -204,6 +204,7 @@ bool Board::makeMove(const Move& move, bool whiteTurn) {
 
     // castling
     if (src->type() == PieceType::King && abs(toCol - fromCol) == 2 && fromRow == toRow) {
+        dest = std::move(src);
         int rookFromCol = (toCol > fromCol) ? 7 : 0;
         int rookToCol = (toCol > fromCol) ? toCol - 1 : toCol + 1;
 
@@ -211,11 +212,12 @@ bool Board::makeMove(const Move& move, bool whiteTurn) {
         auto& rookDest = grid[fromRow][rookToCol];
         rookDest = std::move(rookSrc);
 
+        
         record.isCastling = true;
     }
     
     // en passant capture
-    if (src->type() == PieceType::Pawn && 
+    else if (src->type() == PieceType::Pawn && 
         std::abs(toCol - fromCol) == 1 && 
         getPieceAt(toRow, toCol) == nullptr) {
         
@@ -236,17 +238,19 @@ bool Board::makeMove(const Move& move, bool whiteTurn) {
         }
     }
 
-    // pawn promotion  
-    if (src->type() == PieceType::Pawn &&
+    else if (src->type() == PieceType::Pawn &&
         ((src->getIsWhite() && toRow == 7) || (!src->getIsWhite() && toRow == 0))) {
         record.isPromotion = true;
-        bool isWhite = src->getIsWhite(); // 在移动src前保存其属性
+        bool isWhite = src->getIsWhite(); 
         record.movedPiece = std::move(src);
         PieceType promoteTo = move.promotionTo;
         dest = createPiece(promoteTo, isWhite);
-    } else {
+    } 
+    
+    else {
         dest = std::move(src);
     }
+
 
 
     moveHistory.push_back(std::move(record));
@@ -286,12 +290,14 @@ bool Board::undoMove() {
     else if (last.isCastling) {
         grid[fromRow][fromCol] = std::move(grid[toRow][toCol]); // undo king
         grid[toRow][toCol] = nullptr;
+        
+        bool isWhite = grid[fromRow][fromCol] && grid[fromRow][fromCol]->getIsWhite();
+        (isWhite) ? whiteKingMoved = false : blackKingMoved = false;
 
-        // undo roook
-        int rookFromCol = (toCol > fromCol) ? 7 : 0;
+        int rookFromCol = (toCol > fromCol) ? 7 : 0; 
         int rookToCol = (toCol > fromCol) ? toCol - 1 : toCol + 1;
         grid[fromRow][rookFromCol] = std::move(grid[fromRow][rookToCol]);
-        grid[fromRow][rookToCol] = nullptr;
+        grid[fromRow][rookToCol] = nullptr; 
     }
     
     // regular move undo
@@ -472,3 +478,4 @@ bool Board::hasRookMoved(bool isWhite, bool kingside) const {
         return kingside ? blackKingsideRookMoved : blackQueensideRookMoved;
     }
 }
+

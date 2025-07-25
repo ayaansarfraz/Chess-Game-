@@ -43,8 +43,10 @@ void CommandInterpreter::processSetupCommand(const std::string &input) {
     iss >> command;
     if (command == "done") {
         if (setupMode->isValidBoard()) {
+            // exit setup mode
             inSetupMode = false;
-            // 标记已使用setup模式
+            
+            // note setup mode has been used
             usedSetupMode = true;
             std::cout << "Setup finished." << std::endl;
         } else {
@@ -90,7 +92,8 @@ void CommandInterpreter::processGameCommand(const std::string &input) {
     if (command == "setup" && !gameStarted) {
         inSetupMode = true;
         setupMode->reset();
-        // 在setup模式下也将textdisplay附加到board上，使每次棋子变更都能显示
+
+        // attach textdisplay to setup mode
         setupMode->getBoard()->attach(&textdisplay);
         std::cout << "Entered setup mode." << std::endl;
         return;
@@ -106,7 +109,8 @@ void CommandInterpreter::processGameCommand(const std::string &input) {
         }
         game = std::make_unique<Game>();
         
-        // 仅当用户完成了setup并且没有被重置时，才使用setup模式
+        // If setup has been used and haven't been reset, start a game with customized board
+        // standard otherwise
         if (usedSetupMode) {
             game->startGame(white, black, setupMode.get());
         } else {
@@ -122,18 +126,29 @@ void CommandInterpreter::processGameCommand(const std::string &input) {
         return;
     }
 
+     if (command == "help") {
+        std::cout << "Commands:\n"
+            << "setup                # enter setup mode\n"
+            << "game [w] [b]         # start a new game, players are human/computer1-4\n"
+            << "move <from> <to> [Q] # move, eg e2 e4 pawn promote optional\n"
+            << "undo                 # undo move\n"
+            << "resign               # resign\n"
+            << "ctrl + D             # quit and print final score\n";
+    }
+
     if (!gameStarted) {
         std::cerr << "Error: Start a game first using 'game' command." << std::endl;
         return;
     }
 
+    
     if (command == "move") {
         bool isComputer = game->isCurrentPlayerComputer();
         std::string from, to, promo;
         iss >> from >> to >> promo;
         
         if (isComputer) {
-            // 电脑玩家走子：忽略任何参数
+            // make sure there's no arguements for computer move
             if (!from.empty()) {
                 std::cout << "Warning: Computer move does not need arguments, ignoring them." << std::endl;
             }
@@ -142,7 +157,7 @@ void CommandInterpreter::processGameCommand(const std::string &input) {
                 std::cout << "Error: Computer made an illegal move." << std::endl;
             }
         } else {
-            // 人类玩家走子：需要提供坐标
+            // get human move from input, parse it to move and make the move
             if (from.empty() || to.empty()) {
                 std::cout << "Error: usage move <from> <to> [Q|R|B|N]" << std::endl;
                 return;
@@ -159,11 +174,11 @@ void CommandInterpreter::processGameCommand(const std::string &input) {
             }
         }
         
-        // 检查游戏是否结束，如果结束则更新总分
+        // check if the game is over after every move, update scores if so
         if (game->isGameOver()) {
             updateScores();
             gameStarted = false;
-            // 游戏结束时重置setup模式标记
+            // if a game use setup mode, this will rest the setup mode flag
             usedSetupMode = false;
         }
     }
@@ -177,18 +192,10 @@ void CommandInterpreter::processGameCommand(const std::string &input) {
         game->resign();
         updateScores();
         gameStarted = false;
-        // 在游戏认输后重置setup模式标记
+        // if a game use setup mode, this will rest the setup mode flag
         usedSetupMode = false;
-        std::cout << "Game resigned." << std::endl;
-    }
-    else if (command == "help") {
-        std::cout << "Commands:\n"
-            << "setup                # enter setup mode\n"
-            << "game [w] [b]         # start a new game, players are human/computer1-4\n"
-            << "move <from> <to> [Q] # move, pawn promote optional\n"
-            << "undo                 # undo move\n"
-            << "resign               # resign\n"
-            << "quit                 # quit and print final score\n";
+        std::string out = (game->isWhiteTurn()) ? "Black" : "White";
+        std::cout << "Game resigned. " << out << " Wins!" << std::endl;
     }
     else {
         std::cout << "Invalid command: " << command << std::endl;
@@ -198,8 +205,8 @@ void CommandInterpreter::processGameCommand(const std::string &input) {
 Move CommandInterpreter::parseMoveString(const std::string &from, const std::string &to, const std::string &promo) {
     if (from.length() != 2 || to.length() != 2)
         throw std::invalid_argument("Invalid move coordinates");
-    int fromCol = from[0] - 'a'; // a-h 对应 0-7
-    int fromRow = from[1] - '1'; // 1-8 对应 0-7
+    int fromCol = from[0] - 'a'; 
+    int fromRow = from[1] - '1'; 
     int toCol = to[0] - 'a';
     int toRow = to[1] - '1';
     if (fromCol < 0 || fromCol > 7 || fromRow < 0 || fromRow > 7 ||
