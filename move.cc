@@ -8,7 +8,10 @@ Move::Move(const Move& other)
       toCol(other.toCol),
       isCastling(other.isCastling),
       isPromotion(other.isPromotion),
-      promotionTo(other.promotionTo) {
+      isEnPassant(other.isEnPassant),
+      promotionTo(other.promotionTo),
+      enPassantCapturedRow(other.enPassantCapturedRow),
+      enPassantCapturedCol(other.enPassantCapturedCol) {
     
     if (other.captured) {
         captured = std::unique_ptr<Piece>(other.captured->clone());
@@ -29,7 +32,10 @@ Move& Move::operator=(const Move& other) {
     toCol = other.toCol;
     isCastling = other.isCastling;
     isPromotion = other.isPromotion;
+    isEnPassant = other.isEnPassant;
     promotionTo = other.promotionTo;
+    enPassantCapturedRow = other.enPassantCapturedRow;
+    enPassantCapturedCol = other.enPassantCapturedCol;
 
     captured = other.captured ? std::unique_ptr<Piece>(other.captured->clone()) : nullptr;
     movedPiece = other.movedPiece ? std::unique_ptr<Piece>(other.movedPiece->clone()) : nullptr;

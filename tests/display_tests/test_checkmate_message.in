@@ -1,0 +1,9 @@
+setup
++ K e1
++ k e8
++ Q d8
++ Q d1
+= white
+done
+move d1 d8
+quit 
