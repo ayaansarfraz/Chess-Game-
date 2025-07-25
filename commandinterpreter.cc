@@ -95,6 +95,7 @@ void CommandInterpreter::processGameCommand(const std::string &input) {
 
         // attach textdisplay to setup mode
         setupMode->getBoard()->attach(&textdisplay);
+        setupMode->getBoard()->attach(&graphicalDisplay);
         std::cout << "Entered setup mode." << std::endl;
         return;
     }
@@ -118,6 +119,7 @@ void CommandInterpreter::processGameCommand(const std::string &input) {
         }
         
         game->getBoard()->attach(&textdisplay); // attach textdisplay;
+        game->getBoard()->attach(&graphicalDisplay); // attach graphical display
 
         gameStarted = true;
         std::cout << "Game started." << std::endl;

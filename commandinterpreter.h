@@ -4,6 +4,7 @@
 #include <memory>
 #include <string>
 #include "textdisplay.h"
+#include "graphicsdisplay.h"
 #include "game.h"
 #include "move.h"
 #include "setupmode.h"
@@ -14,6 +15,7 @@ class CommandInterpreter {
     bool gameStarted;
     bool inSetupMode;
     TextDisplay textdisplay;
+    GraphicsDisplay graphicalDisplay;
     
     double totalWhiteScore;
     double totalBlackScore;

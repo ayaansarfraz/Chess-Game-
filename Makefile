@@ -1,25 +1,38 @@
 CXX = g++-14					# compiler
 CXXFLAGS = -std=c++20 -g -Wall -MMD			# compiler flags
+LDFLAGS = -lX11                      # 添加X11库链接
 
-OBJS = piece.o move.o subject.o rook.o knight.o bishop.o queen.o king.o pawn.o board.o player.o computerplayerlv1.o computerplayerlv2.o computerplayerlv3.o humanplayer.o game.o setupmode.o textdisplay.o commandinterpreter.o main.o
+OBJS = piece.o move.o subject.o rook.o knight.o bishop.o queen.o king.o pawn.o board.o player.o computerplayerlv1.o computerplayerlv2.o computerplayerlv3.o humanplayer.o game.o setupmode.o textdisplay.o graphicsdisplay.o commandinterpreter.o main.o
 
 
 all: chess
 
 chess: $(OBJS)
-	$(CXX) $(CXXFLAGS) $(INCLUDES) -o chess $(OBJS)
+	$(CXX) $(CXXFLAGS) $(INCLUDES) -o chess $(OBJS) $(LDFLAGS)
+
+# graphicsdemo - 用于测试图形界面
+graphicsdemo: graphicsdemo.o board.o piece.o move.o subject.o observer.o rook.o knight.o bishop.o queen.o king.o pawn.o graphicsdisplay.o
+	$(CXX) $(CXXFLAGS) $(INCLUDES) -o graphicsdemo $^ $(LDFLAGS)
 
 # main.o
 main.o: main.cc commandinterpreter.h
 	$(CXX) $(CXXFLAGS) $(INCLUDES) -c main.cc -o main.o
 
+# graphicsdemo.o
+graphicsdemo.o: graphicsdemo.cc board.h graphicsdisplay.h
+	$(CXX) $(CXXFLAGS) $(INCLUDES) -c graphicsdemo.cc -o graphicsdemo.o
+
 # commandinterpreter.o
-commandinterpreter.o: commandinterpreter.cc commandinterpreter.h game.h player.h move.h setupmode.h textdisplay.h
+commandinterpreter.o: commandinterpreter.cc commandinterpreter.h game.h player.h move.h setupmode.h textdisplay.h graphicsdisplay.h
 	$(CXX) $(CXXFLAGS) $(INCLUDES) -c commandinterpreter.cc -o commandinterpreter.o
 
 # textdisplay.o
 textdisplay.o: textdisplay.cc textdisplay.h observer.h board.h
 	$(CXX) $(CXXFLAGS) $(INCLUDES) -c textdisplay.cc -o textdisplay.o
+
+# graphicsdisplay.o
+graphicsdisplay.o: graphicsdisplay.cc graphicsdisplay.h observer.h board.h
+	$(CXX) $(CXXFLAGS) $(INCLUDES) -c graphicsdisplay.cc -o graphicsdisplay.o
 
 # piece.o
 piece.o: piece.cc piece.h
@@ -89,7 +102,6 @@ setupmode.o: setupmode.cc setupmode.h board.h piece.h move.h
 
 # clean up
 clean:
-	rm -f *.o *.d chess
+	rm -f *.o *.d chess graphicsdemo
 
 .PHONY: all clean
-

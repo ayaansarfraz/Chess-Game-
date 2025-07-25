@@ -29,9 +29,7 @@ void TextDisplay::notify(const Board& board) {
         std::cout << "White is in check." << std::endl;
     } else if (board.isInCheck(false)) {
         std::cout << "Black is in check." << std::endl;
-    } else if (board.isStalemate(true) || board.isStalemate(false)) {
-        std::cout << "Stalemate!" << std::endl;
-    }
+    } 
 }
 
 void TextDisplay::render() const {
