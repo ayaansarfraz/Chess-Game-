@@ -6,10 +6,10 @@
 #include "move.h"
 
 class Player {
-protected:
-    bool isWhite;
 
 public:
+    bool isWhite;
+
     Player(bool isWhite);
     virtual ~Player() = default;
     virtual Move getMove(const Board& board) = 0;

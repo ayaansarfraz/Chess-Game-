@@ -8,7 +8,7 @@
 
 CommandInterpreter::CommandInterpreter()
     : gameStarted(false), inSetupMode(false),
-      game(nullptr), setupMode(std::make_unique<SetupMode>()) {}
+      game(nullptr), setupMode(std::make_unique<SetupMode>()), textdisplay() {}
 
 void CommandInterpreter::run() {
     std::string input;
@@ -105,6 +105,9 @@ void CommandInterpreter::processGameCommand(const std::string &input) {
         }
         game = std::make_unique<Game>();
         game->startGame(white, black, setupMode.get());
+        
+        game->getBoard()->attach(&textdisplay); // attach textdisplay;
+
         gameStarted = true;
         std::cout << "Game started." << std::endl;
         

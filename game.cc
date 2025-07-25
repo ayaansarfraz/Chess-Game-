@@ -42,7 +42,7 @@ Move Game::getCurrentPlayerMove() {
 bool Game::makeMove(const Move& move) {
     if (!gameOngoing) return false;
     if (!board->isMoveLegal(move, whiteTurn)) return false;
-    board->makeMove(move);
+    board->makeMove(move, whiteTurn);
 
     // 判断是否终局
     bool oppIsWhite = !whiteTurn;
@@ -76,7 +76,6 @@ bool Game::undoMove() {
 
 void Game::resign() {
     if (!gameOngoing) return;
-    // 当前玩家认输，另一方获胜
     winner = whiteTurn ? blackPlayer.get() : whitePlayer.get();
     if (winner == whitePlayer.get()) whiteScore += 1;
     else blackScore += 1;
@@ -96,7 +95,7 @@ Player* Game::getCurrentPlayer() const {
 }
 
 bool Game::isCurrentPlayerComputer() const {
-    return !getCurrentPlayer()->isHuman();
+    return !getCurrentPlayer()->isWhite;
 }
 
 Player* Game::getWinner() const {
