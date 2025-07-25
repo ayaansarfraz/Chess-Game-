@@ -1,10 +1,25 @@
 CXX = g++-14					# compiler
 CXXFLAGS = -std=c++20 -g -Wall -MMD			# compiler flags
 
-OBJS = piece.o move.o subject.o rook.o knight.o bishop.o queen.o king.o pawn.o board.o player.o
+OBJS = piece.o move.o subject.o rook.o knight.o bishop.o queen.o king.o pawn.o board.o player.o computerplayerlv1.o computerplayerlv2.o computerplayerlv3.o humanplayer.o game.o setupmode.o textdisplay.o commandinterpreter.o main.o
 
 
-all: $(OBJS)
+all: chess
+
+chess: $(OBJS)
+	$(CXX) $(CXXFLAGS) $(INCLUDES) -o chess $(OBJS)
+
+# main.o
+main.o: main.cc commandinterpreter.h
+	$(CXX) $(CXXFLAGS) $(INCLUDES) -c main.cc -o main.o
+
+# commandinterpreter.o
+commandinterpreter.o: commandinterpreter.cc commandinterpreter.h game.h player.h move.h setupmode.h textdisplay.h
+	$(CXX) $(CXXFLAGS) $(INCLUDES) -c commandinterpreter.cc -o commandinterpreter.o
+
+# textdisplay.o
+textdisplay.o: textdisplay.cc textdisplay.h observer.h board.h
+	$(CXX) $(CXXFLAGS) $(INCLUDES) -c textdisplay.cc -o textdisplay.o
 
 # piece.o
 piece.o: piece.cc piece.h
@@ -68,10 +83,13 @@ game.o: game.cc game.h board.h player.h move.h setupmode.h
 	$(CXX) $(CXXFLAGS) $(INCLUDES) -c game.cc -o game.o
 
 # setupmode.o
+setupmode.o: setupmode.cc setupmode.h board.h piece.h move.h
+	$(CXX) $(CXXFLAGS) $(INCLUDES) -c setupmode.cc -o setupmode.o
 
 
 # clean up
 clean:
-	rm -f *.o *.d
+	rm -f *.o *.d chess
 
 .PHONY: all clean
+

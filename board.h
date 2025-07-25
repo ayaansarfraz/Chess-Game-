@@ -6,7 +6,7 @@
 #include "piece.h"
 #include "move.h"
 #include "observer.h"
-#include "Subject.h"
+#include "subject.h"
 #include "move.h"
 
 class Board : public Subject {

@@ -96,7 +96,8 @@ Player* Game::getCurrentPlayer() const {
 }
 
 bool Game::isCurrentPlayerComputer() const {
-    return !getCurrentPlayer()->isWhite;
+    Player* currentPlayer = getCurrentPlayer();
+    return dynamic_cast<HumanPlayer*>(currentPlayer) == nullptr;
 }
 
 Player* Game::getWinner() const {

@@ -133,7 +133,7 @@ void CommandInterpreter::processGameCommand(const std::string &input) {
                 std::cout << "Error: Computer move does not take arguments." << std::endl;
                 return;
             }
-            Move autoMove = game->getCurrentPlayer()->getMove(*game->getBoard());
+            Move autoMove = game->getCurrentPlayerMove();
             if (!game->makeMove(autoMove)) {
                 std::cout << "Error: Computer made an illegal move." << std::endl;
             }
