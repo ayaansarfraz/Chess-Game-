@@ -7,8 +7,8 @@ class GraphicsDisplay : public Observer {
     Board* source;
 public:
     GraphicsDisplay();
-    void notify() override;
-    void setSource(Board* board) override;
+    void notify(const Board& board) override;
+    void setSource(Board* board);
     void render(); 
 };
 

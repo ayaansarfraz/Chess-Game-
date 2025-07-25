@@ -4,10 +4,9 @@
 #include <memory>
 #include <string>
 #include "textdisplay.h"
-
-class Game;
-class Move;
-class SetupMode;
+#include "game.h"
+#include "move.h"
+#include "setupmode.h"
 
 class CommandInterpreter {
     std::unique_ptr<Game> game;
