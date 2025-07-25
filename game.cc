@@ -42,6 +42,11 @@ Move Game::getCurrentPlayerMove() {
 
 bool Game::makeMove(const Move& move) {
     if (!gameOngoing) return false;
+    
+    // 检查是否是正确颜色的棋子在移动
+    Piece* piece = board->getPieceAt(move.fromRow, move.fromCol);
+    if (!piece || piece->getIsWhite() != whiteTurn) return false;
+    
     if (!board->isMoveLegal(move)) return false;
     board->makeMove(move, whiteTurn);
 

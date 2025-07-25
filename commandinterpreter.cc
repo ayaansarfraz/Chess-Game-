@@ -110,12 +110,6 @@ void CommandInterpreter::processGameCommand(const std::string &input) {
 
         gameStarted = true;
         std::cout << "Game started." << std::endl;
-        
-        // 
-        while (game->isCurrentPlayerComputer() && !game->isGameOver()) {
-            Move autoMove = game->getCurrentPlayer()->getMove(*game->getBoard());
-            game->makeMove(autoMove);
-        }
         return;
     }
 
@@ -128,16 +122,18 @@ void CommandInterpreter::processGameCommand(const std::string &input) {
         bool isComputer = game->isCurrentPlayerComputer();
         std::string from, to, promo;
         iss >> from >> to >> promo;
+        
         if (isComputer) {
+            // 电脑玩家走子：忽略任何参数
             if (!from.empty()) {
-                std::cout << "Error: Computer move does not take arguments." << std::endl;
-                return;
+                std::cout << "Warning: Computer move does not need arguments, ignoring them." << std::endl;
             }
             Move autoMove = game->getCurrentPlayerMove();
             if (!game->makeMove(autoMove)) {
                 std::cout << "Error: Computer made an illegal move." << std::endl;
             }
         } else {
+            // 人类玩家走子：需要提供坐标
             if (from.empty() || to.empty()) {
                 std::cout << "Error: usage move <from> <to> [Q|R|B|N]" << std::endl;
                 return;
@@ -146,9 +142,19 @@ void CommandInterpreter::processGameCommand(const std::string &input) {
                 Move m = parseMoveString(from, to, promo);
                 if (!game->makeMove(m)) {
                     std::cout << "Error: Illegal move." << std::endl;
+                    return;
                 }
             } catch (const std::exception& e) {
                 std::cout << "Error: " << e.what() << std::endl;
+                return;
+            }
+        }
+        
+        // 如果游戏未结束，且下一个玩家是电脑，自动执行电脑的移动
+        if (!game->isGameOver() && game->isCurrentPlayerComputer()) {
+            Move autoMove = game->getCurrentPlayerMove();
+            if (!game->makeMove(autoMove)) {
+                std::cout << "Error: Computer made an illegal move." << std::endl;
             }
         }
     }
@@ -180,10 +186,10 @@ void CommandInterpreter::processGameCommand(const std::string &input) {
 Move CommandInterpreter::parseMoveString(const std::string &from, const std::string &to, const std::string &promo) {
     if (from.length() != 2 || to.length() != 2)
         throw std::invalid_argument("Invalid move coordinates");
-    int fromCol = from[0] - 'a';
-    int fromRow = '8' - from[1];
+    int fromCol = from[0] - 'a'; // a-h 对应 0-7
+    int fromRow = from[1] - '1'; // 1-8 对应 0-7
     int toCol = to[0] - 'a';
-    int toRow = '8' - to[1];
+    int toRow = to[1] - '1';
     if (fromCol < 0 || fromCol > 7 || fromRow < 0 || fromRow > 7 ||
         toCol < 0 || toCol > 7 || toRow < 0 || toRow > 7) {
         throw std::invalid_argument("Move out of range");
