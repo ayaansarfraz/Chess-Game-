@@ -76,7 +76,6 @@ bool Game::undoMove() {
 
 void Game::resign() {
     if (!gameOngoing) return;
-    // 当前玩家认输，另一方获胜
     winner = whiteTurn ? blackPlayer.get() : whitePlayer.get();
     if (winner == whitePlayer.get()) whiteScore += 1;
     else blackScore += 1;
@@ -96,7 +95,7 @@ Player* Game::getCurrentPlayer() const {
 }
 
 bool Game::isCurrentPlayerComputer() const {
-    return !getCurrentPlayer()->isHuman();
+    return !getCurrentPlayer()->isWhite;
 }
 
 Player* Game::getWinner() const {
