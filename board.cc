@@ -71,7 +71,7 @@ bool Board::validPosition(int row, int col) const {
 }
 
 //helper for isLegalMove
-std::unique_ptr<Piece> Board::makeTemporaryMove(int fromRow, int fromCol, int toRow, int toCol) const {
+std::unique_ptr<Piece> Board::makeTemporaryMove(int fromRow, int fromCol, int toRow, int toCol) {
     auto& src = grid[fromRow][fromCol];
     auto& dest = grid[toRow][toCol];
 
@@ -82,7 +82,7 @@ std::unique_ptr<Piece> Board::makeTemporaryMove(int fromRow, int fromCol, int to
 }
 
 //helper for isLegalMove
-void Board::undoTemporaryMove(int fromRow, int fromCol, int toRow, int toCol, std::unique_ptr<Piece> captured) const {
+void Board::undoTemporaryMove(int fromRow, int fromCol, int toRow, int toCol, std::unique_ptr<Piece> captured) {
     auto& src = grid[fromRow][fromCol];
     auto& dest = grid[toRow][toCol];
 
@@ -95,7 +95,7 @@ void Board::undoTemporaryMove(int fromRow, int fromCol, int toRow, int toCol, st
 // dest does not taken by a same color piece, and
 // same color king is not under check after the move.
 // return false ow.
-bool Board::isMoveLegal(const Move& move) const {
+bool Board::isMoveLegal(const Move& move, bool whiteTurn) const {
     int fromRow = move.fromRow;
     int fromCol = move.fromCol;
     int toRow = move.toRow;
@@ -108,6 +108,7 @@ bool Board::isMoveLegal(const Move& move) const {
     // from position
     Piece* src = getPieceAt(fromRow, fromCol);
     if (!src) return false;
+    if (src->getIsWhite() != whiteTurn) return false;
 
     bool isWhite = src->getIsWhite();
 
@@ -170,11 +171,11 @@ std::unique_ptr<Piece> Board::createPiece(PieceType type, bool isWhite) {
 
 
 // implement the move if it's legal, add the move to history
-bool Board::makeMove(const Move& move) {
+bool Board::makeMove(const Move& move, bool whiteTurn) {
     int fromRow = move.fromRow, fromCol = move.fromCol;
     int toRow = move.toRow, toCol = move.toCol;
 
-    if (!isMoveLegal(move)) return false;
+    if (!isMoveLegal(move, whiteTurn)) return false;
 
     auto& src = grid[fromRow][fromCol];
     auto& dest = grid[toRow][toCol];
@@ -257,8 +258,8 @@ bool Board::makeMove(const Move& move) {
 // move the piece from dest to src, put the
 // captured piece back to dest(if there's any)
 // remove the move from history;
-void Board::undoMove() {
-    if (moveHistory.empty()) return;
+bool Board::undoMove() {
+    if (moveHistory.empty()) return false;
 
     Move last = std::move(moveHistory.back());
     moveHistory.pop_back();
@@ -300,6 +301,7 @@ void Board::undoMove() {
     }
 
     notifyObservers(); 
+    return true;
 }
 
 
@@ -345,7 +347,7 @@ bool Board::isCheckmate(bool white) const {
                 for (int toRow = 0; toRow < 8; ++toRow) {
                     for (int toCol = 0; toCol < 8; ++toCol) {
                         Move move{fromRow, fromCol, toRow, toCol};
-                        if (isMoveLegal(move)) return false;
+                        if (isMoveLegal(move, white)) return false;
                     }
                 }
             }
@@ -372,7 +374,7 @@ bool Board::isStalemate(bool white) const {
                 for (int toRow = 0; toRow < 8; ++toRow) {
                     for (int toCol = 0; toCol < 8; ++toCol) {
                         Move move{fromRow, fromCol, toRow, toCol};
-                        if (isMoveLegal(move)) return false;
+                        if (isMoveLegal(move, white)) return false;
                     }
                 }
             }

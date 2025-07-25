@@ -3,6 +3,7 @@
 
 #include <memory>
 #include <string>
+#include "textdisplay.h"
 
 class Game;
 class Move;
@@ -13,6 +14,8 @@ class CommandInterpreter {
     std::unique_ptr<SetupMode> setupMode;
     bool gameStarted;
     bool inSetupMode;
+    TextDisplay textdisplay;
+    
 
 public:
     CommandInterpreter();

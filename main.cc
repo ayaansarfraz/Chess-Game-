@@ -1,7 +1,8 @@
-import commandinterpretor;
+#include "commandinterpreter.h"
+#include <iostream>
 
 int main() {
-    CommandInterpreter cli;
-    cli.run();    
+    CommandInterpreter ci; 
+    ci.run();              
     return 0;
 }

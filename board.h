@@ -23,8 +23,8 @@ class Board : public Subject {
     bool blackQueensideRookMoved = false;  // a8 rook
 
     // help detect isLegalMove
-    std::unique_ptr<Piece> makeTemporaryMove(int fromRow, int fromCol, int toRow, int toCol) const;
-    void undoTemporaryMove(int fromRow, int fromCol, int toRow, int toCol, std::unique_ptr<Piece> captured) const;
+    std::unique_ptr<Piece> makeTemporaryMove(int fromRow, int fromCol, int toRow, int toCol);
+    void undoTemporaryMove(int fromRow, int fromCol, int toRow, int toCol, std::unique_ptr<Piece> captured);
     std::unique_ptr<Piece> createPiece(PieceType type, bool isWhite);
 
 public:
@@ -32,8 +32,8 @@ public:
     void reset();
     bool validPosition(int row, int col) const;
     bool isMoveLegal(const Move& move, bool whiteTurn) const;
-    bool makeMove(const Move& move);
-    void undoMove();
+    bool makeMove(const Move& move, bool whiteTurn);
+    bool undoMove();
     bool isInCheck(bool white) const;
     bool isCheckmate(bool white) const;
     bool isStalemate(bool white) const;

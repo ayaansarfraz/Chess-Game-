@@ -42,7 +42,7 @@ Move Game::getCurrentPlayerMove() {
 bool Game::makeMove(const Move& move) {
     if (!gameOngoing) return false;
     if (!board->isMoveLegal(move, whiteTurn)) return false;
-    board->makeMove(move);
+    board->makeMove(move, whiteTurn);
 
     // 判断是否终局
     bool oppIsWhite = !whiteTurn;
