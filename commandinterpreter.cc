@@ -8,19 +8,15 @@
 
 CommandInterpreter::CommandInterpreter()
     : gameStarted(false), inSetupMode(false),
-      game(nullptr), setupMode(std::make_unique<SetupMode>()), textdisplay() {}
+      game(nullptr), setupMode(std::make_unique<SetupMode>()), textdisplay(),
+      totalWhiteScore(0), totalBlackScore(0) {}
 
 void CommandInterpreter::run() {
     std::string input;
     while (true) {
         std::cout << "> ";
         if (!std::getline(std::cin, input)) {
-            if (game) {
-                std::cout << "Final Score:\n";
-                auto score = game->getScores();
-                std::cout << "White: " << score.first << std::endl;
-                std::cout << "Black: " << score.second << std::endl;
-            }
+            displayFinalScore();
             break;
         }
         processCommand(input);
@@ -152,7 +148,11 @@ void CommandInterpreter::processGameCommand(const std::string &input) {
             }
         }
         
-        // 电脑不自动走子，需要用户输入单独的move命令
+        // 检查游戏是否结束，如果结束则更新总分
+        if (game->isGameOver()) {
+            updateScores();
+            gameStarted = false;
+        }
     }
 
     else if (command == "undo") {
@@ -162,6 +162,7 @@ void CommandInterpreter::processGameCommand(const std::string &input) {
     }
     else if (command == "resign") {
         game->resign();
+        updateScores();
         gameStarted = false;
         std::cout << "Game resigned." << std::endl;
     }
@@ -201,5 +202,19 @@ Move CommandInterpreter::parseMoveString(const std::string &from, const std::str
         else throw std::invalid_argument("Invalid promotion piece");
     }
     return m;
+}
+
+void CommandInterpreter::updateScores() {
+    if (game) {
+        auto scores = game->getScores();
+        totalWhiteScore += scores.first;
+        totalBlackScore += scores.second;
+    }
+}
+
+void CommandInterpreter::displayFinalScore() {
+    std::cout << "Final Score:\n";
+    std::cout << "White: " << totalWhiteScore << std::endl;
+    std::cout << "Black: " << totalBlackScore << std::endl;
 }
 
