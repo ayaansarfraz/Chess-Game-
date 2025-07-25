@@ -240,9 +240,10 @@ bool Board::makeMove(const Move& move, bool whiteTurn) {
     if (src->type() == PieceType::Pawn &&
         ((src->getIsWhite() && toRow == 7) || (!src->getIsWhite() && toRow == 0))) {
         record.isPromotion = true;
+        bool isWhite = src->getIsWhite(); // 在移动src前保存其属性
         record.movedPiece = std::move(src);
         PieceType promoteTo = move.promotionTo;
-        dest = createPiece(promoteTo, src->getIsWhite());
+        dest = createPiece(promoteTo, isWhite);
     } else {
         dest = std::move(src);
     }
@@ -321,7 +322,9 @@ bool Board::isInCheck(bool white) const {
     }
 
     if (kingRow == -1 || kingCol == -1) {
-        throw std::runtime_error("King not found on the board.");
+        // 如果找不到国王，返回false而不是抛出异常
+        // 这可能发生在setup模式创建不标准的棋盘后
+        return false;
     }
 
     // see if any enemy's pieces can reach this position legally

@@ -1,5 +1,11 @@
 #include "game.h"
 #include <stdexcept>
+#include "king.h"
+#include "queen.h"
+#include "rook.h"
+#include "bishop.h"
+#include "knight.h"
+#include "pawn.h"
 
 Game::Game()
     : board(std::make_unique<Board>()),
@@ -23,13 +29,48 @@ std::unique_ptr<Player> Game::createPlayer(const std::string& playerType, bool i
 
 void Game::startGame(const std::string& whitePlayerType, const std::string& blackPlayerType, SetupMode* setup) {
     board = std::make_unique<Board>();
+    
+    // 首先清空默认棋盘布局
+    for (int row = 0; row < 8; ++row) {
+        for (int col = 0; col < 8; ++col) {
+            board->removePieceAt(row, col);
+        }
+    }
+    
     if (setup) {
-        // Apply setup configuration - this would need to be implemented
-        // For now, just use default board and setup turn
+        // 从setup模式复制棋盘状态
+        Board* setupBoard = setup->getBoard();
+        for (int row = 0; row < 8; ++row) {
+            for (int col = 0; col < 8; ++col) {
+                Piece* p = setupBoard->getPieceAt(row, col);
+                if (p) {
+                    PieceType type = p->type();
+                    bool isWhite = p->getIsWhite();
+                    
+                    // 根据棋子类型创建新的棋子并放置在游戏棋盘上
+                    std::unique_ptr<Piece> newPiece;
+                    switch (type) {
+                        case PieceType::King: newPiece = std::make_unique<King>(isWhite); break;
+                        case PieceType::Queen: newPiece = std::make_unique<Queen>(isWhite); break;
+                        case PieceType::Rook: newPiece = std::make_unique<Rook>(isWhite); break;
+                        case PieceType::Bishop: newPiece = std::make_unique<Bishop>(isWhite); break;
+                        case PieceType::Knight: newPiece = std::make_unique<Knight>(isWhite); break;
+                        case PieceType::Pawn: newPiece = std::make_unique<Pawn>(isWhite); break;
+                    }
+                    
+                    board->setPieceAt(row, col, std::move(newPiece));
+                }
+            }
+        }
+        
+        // 设置轮次
         whiteTurn = setup->getTurn() == "white";
     } else {
+        // 如果没有setup，则使用标准布局
+        board->reset();
         whiteTurn = true;
     }
+    
     whitePlayer = createPlayer(whitePlayerType, true);
     blackPlayer = createPlayer(blackPlayerType, false);
     gameOngoing = true;

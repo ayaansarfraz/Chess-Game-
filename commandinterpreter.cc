@@ -91,6 +91,8 @@ void CommandInterpreter::processGameCommand(const std::string &input) {
     if (command == "setup" && !gameStarted) {
         inSetupMode = true;
         setupMode->reset();
+        // 在setup模式下也将textdisplay附加到board上，使每次棋子变更都能显示
+        setupMode->getBoard()->attach(&textdisplay);
         std::cout << "Entered setup mode." << std::endl;
         return;
     }
@@ -150,13 +152,7 @@ void CommandInterpreter::processGameCommand(const std::string &input) {
             }
         }
         
-        // 如果游戏未结束，且下一个玩家是电脑，自动执行电脑的移动
-        if (!game->isGameOver() && game->isCurrentPlayerComputer()) {
-            Move autoMove = game->getCurrentPlayerMove();
-            if (!game->makeMove(autoMove)) {
-                std::cout << "Error: Computer made an illegal move." << std::endl;
-            }
-        }
+        // 电脑不自动走子，需要用户输入单独的move命令
     }
 
     else if (command == "undo") {

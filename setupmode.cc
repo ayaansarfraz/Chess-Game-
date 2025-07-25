@@ -16,9 +16,22 @@ SetupMode::SetupMode()
 
 // Resets the setup mode: clears board and resets turn to white
 void SetupMode::reset() {
+    // 创建一个空棋盘，不使用默认的初始化
     board = std::make_unique<Board>();
-    board->reset();  // Start with empty or standard board as needed
+    
+    // 清空棋盘，移除所有棋子
+    for (int row = 0; row < 8; ++row) {
+        for (int col = 0; col < 8; ++col) {
+            if (board->getPieceAt(row, col)) {
+                board->removePieceAt(row, col);
+            }
+        }
+    }
+    
     turn = "white";
+    
+    // 发送通知更新显示
+    board->notifyObservers();
 }
 
 // Add a piece by piece code and board position (e.g. 'k', "e1")
@@ -27,7 +40,7 @@ void SetupMode::addPiece(char pieceCode, const std::string& pos) {
         throw std::invalid_argument("Position must be in format like 'e1'.");
 
     int col = pos[0] - 'a';
-    int row = '8' - pos[1];
+    int row = pos[1] - '1';
 
     if (!board->validPosition(row, col))
         throw std::invalid_argument("Position out of range.");
@@ -48,6 +61,7 @@ void SetupMode::addPiece(char pieceCode, const std::string& pos) {
     }
 
     board->setPieceAt(row, col, std::move(p));
+    board->notifyObservers();
 }
 
 // Remove the piece at the specified position
@@ -56,12 +70,13 @@ void SetupMode::removePiece(const std::string& pos) {
         throw std::invalid_argument("Position must be in format like 'e1'.");
 
     int col = pos[0] - 'a';
-    int row = '8' - pos[1];
+    int row = pos[1] - '1'; // 将字符'1'到'8'转换为数字0到7
 
     if (!board->validPosition(row, col))
         throw std::invalid_argument("Position out of range.");
 
     board->removePieceAt(row, col);
+    board->notifyObservers();
 }
 
 // Set the turn ("white" or "black")
