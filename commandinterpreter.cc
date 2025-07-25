@@ -117,6 +117,8 @@ void CommandInterpreter::processGameCommand(const std::string &input) {
 
         gameStarted = true;
         std::cout << "Game started." << std::endl;
+        game->getBoard()->notifyObservers();
+        
         return;
     }
 
