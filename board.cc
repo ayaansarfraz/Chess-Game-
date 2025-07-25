@@ -322,9 +322,7 @@ bool Board::isInCheck(bool white) const {
     }
 
     if (kingRow == -1 || kingCol == -1) {
-        // 如果找不到国王，返回false而不是抛出异常
-        // 这可能发生在setup模式创建不标准的棋盘后
-        return false;
+        throw std::runtime_error("King not found on the board.");
     }
 
     // see if any enemy's pieces can reach this position legally
