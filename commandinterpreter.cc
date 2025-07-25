@@ -9,7 +9,8 @@
 CommandInterpreter::CommandInterpreter()
     : gameStarted(false), inSetupMode(false),
       game(nullptr), setupMode(std::make_unique<SetupMode>()), textdisplay(),
-      totalWhiteScore(0), totalBlackScore(0) {}
+      totalWhiteScore(0), totalBlackScore(0), 
+      usedSetupMode(false) {}
 
 void CommandInterpreter::run() {
     std::string input;
@@ -43,6 +44,8 @@ void CommandInterpreter::processSetupCommand(const std::string &input) {
     if (command == "done") {
         if (setupMode->isValidBoard()) {
             inSetupMode = false;
+            // 标记已使用setup模式
+            usedSetupMode = true;
             std::cout << "Setup finished." << std::endl;
         } else {
             std::cout << "Invalid setup: must have exactly one white king, one black king, no pawns on first/last row, and no king in check." << std::endl;
@@ -102,7 +105,13 @@ void CommandInterpreter::processGameCommand(const std::string &input) {
             return;
         }
         game = std::make_unique<Game>();
-        game->startGame(white, black, setupMode.get());
+        
+        // 仅当用户完成了setup并且没有被重置时，才使用setup模式
+        if (usedSetupMode) {
+            game->startGame(white, black, setupMode.get());
+        } else {
+            game->startGame(white, black, nullptr);
+        }
         
         game->getBoard()->attach(&textdisplay); // attach textdisplay;
 
@@ -152,6 +161,8 @@ void CommandInterpreter::processGameCommand(const std::string &input) {
         if (game->isGameOver()) {
             updateScores();
             gameStarted = false;
+            // 游戏结束时重置setup模式标记
+            usedSetupMode = false;
         }
     }
 
@@ -164,6 +175,8 @@ void CommandInterpreter::processGameCommand(const std::string &input) {
         game->resign();
         updateScores();
         gameStarted = false;
+        // 在游戏认输后重置setup模式标记
+        usedSetupMode = false;
         std::cout << "Game resigned." << std::endl;
     }
     else if (command == "help") {
