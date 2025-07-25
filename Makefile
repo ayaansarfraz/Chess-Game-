@@ -1,6 +1,6 @@
 CXX = g++-14					# compiler
 CXXFLAGS = -std=c++20 -g -Wall -MMD			# compiler flags
-LDFLAGS = -lX11                      # 添加X11库链接
+LDFLAGS = -lX11                      
 
 OBJS = piece.o move.o subject.o rook.o knight.o bishop.o queen.o king.o pawn.o board.o player.o computerplayerlv1.o computerplayerlv2.o computerplayerlv3.o humanplayer.o game.o setupmode.o textdisplay.o graphicsdisplay.o commandinterpreter.o main.o
 
@@ -10,7 +10,7 @@ all: chess
 chess: $(OBJS)
 	$(CXX) $(CXXFLAGS) $(INCLUDES) -o chess $(OBJS) $(LDFLAGS)
 
-# graphicsdemo - 用于测试图形界面
+# graphicsdemo 
 graphicsdemo: graphicsdemo.o board.o piece.o move.o subject.o observer.o rook.o knight.o bishop.o queen.o king.o pawn.o graphicsdisplay.o
 	$(CXX) $(CXXFLAGS) $(INCLUDES) -o graphicsdemo $^ $(LDFLAGS)
 
